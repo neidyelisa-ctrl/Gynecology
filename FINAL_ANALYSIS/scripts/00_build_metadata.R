@@ -13,7 +13,7 @@ meta <- read.csv("data/GSE208261_sample_metadata.csv", stringsAsFactors = FALSE)
 
 meta$tissue <- ifelse(meta$Tissue == "uterosacral ligaments", "ligament", "vaginal_wall")
 meta$group  <- meta$Treatment  # "Control" or "POP"
-meta$batch  <- substr(meta$Title, 9, 9)  # "D" or "Y" letter from e.g. "Control_D1"
+meta$batch  <- substr(sub(".*_", "", meta$Title), 1, 1)  # "D" or "Y", works for both "Control_D1" and "POP_D1"
 
 # Primary analysis set: exclude ligament Controls (Control_D) -> 18 samples
 meta$include_primary18 <- !(meta$tissue == "ligament")
