@@ -43,6 +43,22 @@ sig <- ora_df[ora_df$p.adjust < 0.05, ]
 cat("\nTotal KEGG pathways tested:", nrow(ora_df), "\n")
 cat("Significant pathways (FDR < 0.05):", nrow(sig), "\n")
 
+# ---- Remove KEGG's "Human Diseases" category ----
+# enrichKEGG's output already tags each pathway with its own KEGG
+# top-level category (column 'category'). Pathways under "Human
+# Diseases" (e.g. Yersinia infection, Salmonella infection) share a lot
+# of generic immune-signaling genes with almost any large gene list --
+# they show up as "significant" here not because SUI is related to
+# those infections, but because of that shared machinery. Removing this
+# whole category (not cherry-picking individual pathways) is standard
+# practice and leaves the mechanistically relevant hits.
+sig_clean <- sig[sig$category != "Human Diseases", ]
+sig_clean <- sig_clean[order(sig_clean$p.adjust), ]
+cat("Significant, excluding 'Human Diseases' category:", nrow(sig_clean),
+    "of", nrow(sig), "\n")
+write.csv(sig_clean, "results/06_ORA_SUI_KEGG_significant_clean.csv", row.names = FALSE)
+
 saveRDS(ora_res, "results/06_ORA_SUI_KEGG_object.rds")
 cat("\nSaved: results/06_ORA_SUI_KEGG_full.csv\n")
+cat("Saved: results/06_ORA_SUI_KEGG_significant_clean.csv\n")
 cat("Saved: results/06_ORA_SUI_KEGG_object.rds\n")
