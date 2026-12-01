@@ -26,9 +26,9 @@ res$symbol <- mapIds(org.Hs.eg.db,
                       keytype = "ENTREZID",
                       multiVals = "first")
 
-# Label only the top 30 most significant genes (otherwise the plot becomes unreadable)
+# Label only the top 50 most significant genes (otherwise the plot becomes unreadable)
 res_ordered <- res[order(res$pvalue), ]
-top_genes <- head(res_ordered[res_ordered$status != "Not significant", ], 30)
+top_genes <- head(res_ordered[res_ordered$status != "Not significant", ], 50)
 
 p <- ggplot(res, aes(x = log2FoldChange, y = -log10(pvalue), color = status)) +
   geom_point(alpha = 0.6, size = 1.2) +
@@ -38,7 +38,7 @@ p <- ggplot(res, aes(x = log2FoldChange, y = -log10(pvalue), color = status)) +
   geom_vline(xintercept = c(-1, 1), linetype = "dashed", color = "grey40") +
   geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = "grey40") +
   geom_text_repel(data = top_genes, aes(label = symbol),
-                   color = "black", size = 3, max.overlaps = 20) +
+                   color = "black", size = 2.8, max.overlaps = 30) +
   labs(title = "POP vs Control - Top Genes (GSE208261, 18-sample design)",
        x = "log2 Fold Change",
        y = "-log10(p-value)",
@@ -46,7 +46,7 @@ p <- ggplot(res, aes(x = log2FoldChange, y = -log10(pvalue), color = status)) +
   theme_minimal(base_size = 13) +
   theme(plot.title = element_text(face = "bold", size = 13))
 
-ggsave("figures/01b_volcano_POP_labeled.png", p, width = 10, height = 8, dpi = 300)
+ggsave("figures/01b_volcano_POP_labeled.png", p, width = 12, height = 9, dpi = 300)
 cat("Saved: figures/01b_volcano_POP_labeled.png\n")
-cat("\nTop 30 labeled genes:\n")
+cat("\nTop 50 labeled genes:\n")
 print(top_genes[, c("symbol", "log2FoldChange", "pvalue")])
