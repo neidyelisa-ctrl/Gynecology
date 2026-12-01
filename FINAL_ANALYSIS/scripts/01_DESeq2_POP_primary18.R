@@ -11,11 +11,7 @@ suppressPackageStartupMessages({
 # ---- 0. Set the working directory ----
 # This tells R exactly which folder to treat as "home base" -- every
 # relative path below (like "data/...") is looked up starting FROM HERE.
-# IMPORTANT: this path is specific to THIS computer (the Linux sandbox).
-# On YOUR computer, you must change it to wherever you put the
-# FINAL_ANALYSIS folder, e.g. on Windows something like:
-#   setwd("C:/Users/Neidyelisa/Documents/FINAL_ANALYSIS")
-setwd("/home/user/Gynecology/FINAL_ANALYSIS")
+setwd("E:/POP+SUI FINAL PROJECT")
 
 # ---- 1. Load data ----
 counts <- read.delim("data/GSE208261_raw_counts.tsv", row.names = 1, check.names = FALSE)

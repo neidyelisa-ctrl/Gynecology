@@ -18,8 +18,7 @@ suppressPackageStartupMessages({
 })
 
 # ---- 0. Set the working directory ----
-# Change this to wherever YOU put the FINAL_ANALYSIS folder.
-setwd("/home/user/Gynecology/FINAL_ANALYSIS")
+setwd("E:/POP+SUI FINAL PROJECT")
 
 counts <- read.delim("data/GSE208261_raw_counts.tsv", row.names = 1, check.names = FALSE)
 meta   <- read.csv("data/GSE208261_metadata_clean.csv", row.names = 1, stringsAsFactors = FALSE)

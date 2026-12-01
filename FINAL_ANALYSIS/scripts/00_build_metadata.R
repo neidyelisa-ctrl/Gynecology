@@ -9,6 +9,9 @@
 #   the batch effect by using preranked fgsea later (robust to batch),
 #   not by excluding samples.
 
+# ---- 0. Set the working directory ----
+setwd("E:/POP+SUI FINAL PROJECT")
+
 meta <- read.csv("data/GSE208261_sample_metadata.csv", stringsAsFactors = FALSE)
 
 meta$tissue <- ifelse(meta$Tissue == "uterosacral ligaments", "ligament", "vaginal_wall")
