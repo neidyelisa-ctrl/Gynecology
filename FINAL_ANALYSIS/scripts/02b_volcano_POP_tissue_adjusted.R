@@ -1,0 +1,37 @@
+# Step 2b: Volcano plot for the POP tissue-adjusted DEG results.
+# Same idea as the primary-design volcano (Script 3), but using the
+# 24-sample, tissue-adjusted model's results instead.
+
+suppressPackageStartupMessages({
+  library(ggplot2)
+})
+
+setwd("E:/POP+SUI FINAL PROJECT")
+
+res <- read.csv("results/02_POP_DESeq2_tissue_adjusted_24samples.csv")
+
+# Same significance criterion as always: raw p < 0.05 AND |log2FC| >= 1
+res$status <- "Not significant"
+res$status[res$pvalue < 0.05 & res$log2FoldChange >= 1]  <- "Up in POP"
+res$status[res$pvalue < 0.05 & res$log2FoldChange <= -1] <- "Down in POP"
+res$status <- factor(res$status, levels = c("Up in POP", "Down in POP", "Not significant"))
+
+p <- ggplot(res, aes(x = log2FoldChange, y = -log10(pvalue), color = status)) +
+  geom_point(alpha = 0.6, size = 1.2) +
+  scale_color_manual(values = c("Up in POP" = "#B35B5B",
+                                 "Down in POP" = "#4F6D8C",
+                                 "Not significant" = "grey80")) +
+  geom_vline(xintercept = c(-1, 1), linetype = "dashed", color = "grey40") +
+  geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = "grey40") +
+  labs(title = "POP vs Control - Tissue-Adjusted Model (GSE208261, 24 samples)",
+       x = "log2 Fold Change",
+       y = "-log10(p-value)",
+       color = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold", size = 13))
+
+ggsave("figures/02_volcano_POP_tissue_adjusted.png", p, width = 8, height = 6, dpi = 300)
+cat("Saved: figures/02_volcano_POP_tissue_adjusted.png\n")
+cat("Up:", sum(res$status == "Up in POP"),
+    "| Down:", sum(res$status == "Down in POP"),
+    "| Not significant:", sum(res$status == "Not significant"), "\n")
