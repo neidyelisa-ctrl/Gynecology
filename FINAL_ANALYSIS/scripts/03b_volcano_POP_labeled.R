@@ -26,9 +26,9 @@ res$symbol <- mapIds(org.Hs.eg.db,
                       keytype = "ENTREZID",
                       multiVals = "first")
 
-# Label only the top 15 most significant genes (otherwise the plot becomes unreadable)
+# Label only the top 30 most significant genes (otherwise the plot becomes unreadable)
 res_ordered <- res[order(res$pvalue), ]
-top_genes <- head(res_ordered[res_ordered$status != "Not significant", ], 15)
+top_genes <- head(res_ordered[res_ordered$status != "Not significant", ], 30)
 
 p <- ggplot(res, aes(x = log2FoldChange, y = -log10(pvalue), color = status)) +
   geom_point(alpha = 0.6, size = 1.2) +
@@ -46,7 +46,7 @@ p <- ggplot(res, aes(x = log2FoldChange, y = -log10(pvalue), color = status)) +
   theme_minimal(base_size = 13) +
   theme(plot.title = element_text(face = "bold", size = 13))
 
-ggsave("figures/01b_volcano_POP_labeled.png", p, width = 9, height = 7, dpi = 300)
+ggsave("figures/01b_volcano_POP_labeled.png", p, width = 10, height = 8, dpi = 300)
 cat("Saved: figures/01b_volcano_POP_labeled.png\n")
-cat("\nTop 15 labeled genes:\n")
+cat("\nTop 30 labeled genes:\n")
 print(top_genes[, c("symbol", "log2FoldChange", "pvalue")])
