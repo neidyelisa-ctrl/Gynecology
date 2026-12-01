@@ -19,6 +19,10 @@ suppressPackageStartupMessages({
 
 setwd("E:/POP+SUI FINAL PROJECT")
 
+# KEGG's server is slow to reach from some networks, so we give it more
+# time than R's 60-second default before giving up.
+options(timeout = 600)
+
 res <- read.csv("results/01_POP_DESeq2_primary18_results.csv")
 
 # ---- Build the ranking metric ----
