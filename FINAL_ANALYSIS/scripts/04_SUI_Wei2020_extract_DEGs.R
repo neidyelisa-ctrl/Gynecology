@@ -11,6 +11,8 @@ suppressPackageStartupMessages({
   library(dplyr)
 })
 
+setwd("E:/POP+SUI FINAL PROJECT")
+
 path <- "data/Wei2020_TableS2_mRNA.xls"
 
 up   <- read_excel(path, sheet = "up_Sui_vs_Ctrl",   skip = 17)
