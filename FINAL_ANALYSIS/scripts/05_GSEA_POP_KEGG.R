@@ -17,6 +17,8 @@ suppressPackageStartupMessages({
   library(dplyr)
 })
 
+setwd("E:/POP+SUI FINAL PROJECT")
+
 res <- read.csv("results/01_POP_DESeq2_primary18_results.csv")
 
 # ---- Build the ranking metric ----
