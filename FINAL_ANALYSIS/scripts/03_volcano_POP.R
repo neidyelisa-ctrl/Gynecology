@@ -8,6 +8,8 @@ suppressPackageStartupMessages({
   library(ggplot2)
 })
 
+setwd("E:/POP+SUI FINAL PROJECT")
+
 res <- read.csv("results/01_POP_DESeq2_primary18_results.csv")
 
 # Classify each gene using the same criterion as the thesis:
