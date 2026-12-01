@@ -71,4 +71,7 @@ cat("Overlap:", length(overlap),
     sprintf("(%.1f%% of primary genes also found in tissue-adjusted)",
             100 * length(overlap) / length(primary_sig)), "\n")
 
+saveRDS(dds, "results/02_POP_dds_tissue_adjusted.rds")
+
 cat("\nSaved: results/02_POP_DESeq2_tissue_adjusted_24samples.csv\n")
+cat("Saved: results/02_POP_dds_tissue_adjusted.rds\n")
