@@ -1233,3 +1233,47 @@ calculado, só repete o ORA e a sobreposição.
   (GSEA-vs-GSEA, ORA-vs-GSEA só nos down) convergindo no mesmo eixo biológico.
 - `results/ORA_SUI_Wei2020_UP_KEGG.csv`, `results/ORA_SUI_Wei2020_DOWN_KEGG.csv`,
   `results/Teste_hipergeometrico_sobreposicao_vias_POP_SUI_up_down.csv`.
+
+### Follow-up: reexecução com o KEGG ATUALIZADO (229 → 373 vias) — achado mais forte ainda
+
+A usuária notou que meu arquivo de vias (e o dela, idêntico) tinha só 229 vias, e suspeitou que
+estivesse desatualizado. **Estava certa**: confirmei ao vivo na API do KEGG (`rest.kegg.jp`,
+via uma ferramenta de busca web, já que meu ambiente não acessa o KEGG diretamente) que o
+humano tem hoje **373 vias**. O arquivo antigo (229 vias, 5.868 genes) vinha do pacote
+`org.Hs.eg.db`/Bioconductor, que só atualiza 1-2x por ano e estava desatualizado — a usuária
+baixou o mapeamento atual direto da API do KEGG no próprio PC dela (`R/baixar_KEGG_atualizado_usuaria.R`,
+precisou de alguns ajustes de timeout/método de download até funcionar) e me enviou:
+**373 vias, 9.498 genes, 40.087 associações gene-via** — bem mais completo.
+
+- `R/analysis_rerun_KEGGLIVE_373vias.R` — reexecuta GSEA(POP, 18 amostras) + ORA(SUI up/down,
+  Wei 2020) + sobreposição + hipergeométrico, mesmos dados/métodos de antes, só trocando a
+  fonte das vias KEGG.
+- **POP GSEA**: 323 vias testáveis (vs 215 antes) — **162 significativas a FDR<0,25, 149 a
+  FDR<0,05**.
+- **SUI UP** (1.826 de 9.498 no universo): **16 vias significativas** — Ribossomo, vias de
+  metabolismo/neurodegeneração genéricas, Leishmaniose (05140) entre as mais fortes.
+  **Sobreposição com POP: só 1 via (05140, Leishmaniose), NÃO significativa** (p≈0,9999/0,9998
+  — nenhuma evidência de sobreposição além do acaso no lado UP, mesmo padrão já visto antes).
+- **SUI DOWN** (964 de 9.498 no universo): **43 vias significativas**. **Sobreposição com POP:
+  28 vias — TESTE HIPERGEOMÉTRICO SIGNIFICATIVO: p=0,00245 (POP FDR<0,25) e p=0,000448 (POP
+  FDR<0,05)** — a sobreposição é claramente maior que o esperado por acaso, e ainda mais forte
+  que a achada com o KEGG antigo (12-13 vias, p≈0,017).
+- **Achado mais importante — TGF-beta está de volta**: entre as 28 vias compartilhadas está
+  **04350, via de sinalização TGF-beta** — a MESMA via identificada como "a evidência de via
+  KEGG mais forte e defensável do projeto" lá na comparação Chen 2003 x POP (GSE53868), agora
+  reaparecendo de forma independente nos genes DOWN do SUI (Wei 2020) x POP (GSE208261,
+  RNA-seq), com um método totalmente diferente (ORA, não GSEA) e um dataset de SUI diferente
+  (Wei 2020 microarray, não Chen 2003). **Três datasets de SUI diferentes (Chen 2003, Chen
+  2006, Wei 2020) e dois datasets de POP (GSE53868, GSE208261) convergem na via TGF-beta** —
+  confirmação cruzada forte.
+- Outras vias compartilhadas relevantes tematicamente: adesão/junção (04510, 04520),
+  citoesqueleto de actina (04810), via Wnt (04310), ErbB (04012), NF-kappa B (04064),
+  diferenciação de osteoclastos (04380), proteoglicanos em câncer (05205) — mesmo eixo de
+  remodelamento de tecido conjuntivo/ECM recorrente no projeto inteiro.
+- `results/GSEA_POP_GSE208261_18samples_KEGGLIVE373_KEGG.csv`,
+  `results/ORA_SUI_Wei2020_UP_KEGGLIVE373.csv`, `results/ORA_SUI_Wei2020_DOWN_KEGGLIVE373.csv`,
+  `results/Teste_hipergeometrico_sobreposicao_vias_KEGGLIVE373.csv`.
+- `results/KEGG_pathway_names_confirmed_live.csv` — nomes oficiais (confirmados ao vivo na API
+  do KEGG) de todas as 74 vias mencionadas neste README até agora.
+- `data/KEGG_gene_pathway_mapping_LIVE.csv` — o mapeamento atual completo, salvo para
+  rastreabilidade.
