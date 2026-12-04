@@ -1277,3 +1277,10 @@ precisou de alguns ajustes de timeout/método de download até funcionar) e me e
   do KEGG) de todas as 74 vias mencionadas neste README até agora.
 - `data/KEGG_gene_pathway_mapping_LIVE.csv` — o mapeamento atual completo, salvo para
   rastreabilidade.
+
+**Concordância de direção nas 28 vias compartilhadas**: usuária perguntou a percentagem.
+Conferido via sinal do ES do GSEA do POP (negativo = enriquecida entre os genes que diminuem no
+POP, mesma direção dos genes DOWN do SUI usados no ORA): **28 de 28 (100%) na mesma direção** —
+nenhuma via discordante, o mais limpo de todos os cruzamentos já feitos no projeto (a
+comparação anterior, GSEA-vs-GSEA com o KEGG antigo, tinha 96%, 1 via discordante). Inclui a
+via TGF-beta (04350, ES=-0,373) e todas as outras 27 vias. `results/Vias_compartilhadas_28_direcao_KEGGLIVE373.csv`.
