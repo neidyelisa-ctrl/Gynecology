@@ -1204,3 +1204,32 @@ arquivo já usado antes como "43032_2020_144", confirmado **idêntico byte a byt
   `results/ORA_SUI_Wei2020_KEGG.csv`,
   `results/GSEA_POP_GSE208261_18samples_rowSums10_KEGG.csv`,
   `results/Teste_hipergeometrico_sobreposicao_vias_POP_SUI.csv` — todos os resultados.
+
+### Follow-up: ORA de SUI separado em UP e DOWN (achado forte no DOWN)
+
+A usuária perguntou qual background foi usado no ORA (resposta: 5.868 genes com ≥1 anotação
+KEGG do arquivo dela) e se up/down tinham sido combinados numa lista só (sim) — pediu para
+refazer separado. `R/analysis_ORA_SUI_up_down_separado.R` — reaproveita o GSEA do POP já
+calculado, só repete o ORA e a sobreposição.
+
+- **SUI UP** (3.989 genes, 1.267 no universo): **4 vias significativas a FDR<0,05** — Ribossomo
+  (03010), metabolismo genérico (01100), Doença de Parkinson (05012, categoria "doença" pouco
+  específica), Lisossomo (04142). **Sobreposição com POP: zero** (p=1 nos dois FDRs do POP).
+- **SUI DOWN** (2.126 genes, 621 no universo): **19 vias significativas a FDR<0,05**.
+  **Sobreposição com POP: 13 vias (FDR<0,25) / 12 vias (FDR<0,05)** — **teste hipergeométrico
+  da sobreposição: p=0,0166 (FDR<0,25) / p=0,0171 (FDR<0,05), ambos SIGNIFICATIVOS** (a
+  sobreposição é maior que o esperado por acaso).
+  - Vias compartilhadas incluem várias já vistas nas comparações GSEA-vs-GSEA anteriores desta
+    sessão: **adesão focal (04510)**, **junção aderente (04520)**, **via Wnt (04310)**,
+    **diferenciação de osteoclastos (04380)**, **ErbB (04012)**, quimiocinas (04062), receptor
+    de células B (04662), Fc-gamma-R (04666), NOD-like receptor (04621), e um bloco de vias de
+    "câncer" (05215, 05220, 05221 — mesma ressalva de sempre sobre especificidade).
+- **Conclusão honesta, atualizando a seção anterior**: separar up/down resolveu o problema de
+  poder do ORA (reduziu a fração hit/universo) e revelou que a convergência real está
+  concentrada nos **genes DOWN-regulados do SUI** — e essa convergência é estatisticamente
+  significativa pelo teste hipergeométrico de sobreposição de vias, não só uma lista de vias em
+  comum sem teste formal. O eixo temático (adesão/ECM/Wnt/citoesqueleto) bate com tudo que já
+  foi encontrado antes nas comparações GSEA(SUI) x GSEA(POP) — três abordagens diferentes
+  (GSEA-vs-GSEA, ORA-vs-GSEA só nos down) convergindo no mesmo eixo biológico.
+- `results/ORA_SUI_Wei2020_UP_KEGG.csv`, `results/ORA_SUI_Wei2020_DOWN_KEGG.csv`,
+  `results/Teste_hipergeometrico_sobreposicao_vias_POP_SUI_up_down.csv`.
