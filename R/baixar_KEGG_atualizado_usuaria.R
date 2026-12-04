@@ -8,10 +8,23 @@
 # =============================================================================
 
 setwd("E:/POP+SUI FG")  # ajuste pro caminho da sua pasta, se precisar
-options(timeout = 300)  # 5 minutos, em vez dos 60s padrao do R - o arquivo de genes-via e grande
+options(timeout = 600)  # 10 minutos - conexao via VPN pode ser instavel
+
+baixar_com_tentativas <- function(url, destfile, tentativas = 3) {
+  for (i in seq_len(tentativas)) {
+    cat("  Tentativa", i, "de", tentativas, "...\n")
+    ok <- tryCatch({
+      download.file(url, destfile, method = "libcurl", quiet = TRUE)
+      TRUE
+    }, error = function(e) { cat("  Falhou:", conditionMessage(e), "\n"); FALSE })
+    if (ok && file.exists(destfile) && file.size(destfile) > 0) return(invisible(TRUE))
+    Sys.sleep(5)
+  }
+  stop("Nao consegui baixar ", url, " depois de ", tentativas, " tentativas.")
+}
 
 cat("Baixando lista de vias (nomes)...\n")
-download.file("https://rest.kegg.jp/list/pathway/hsa", "paths_tmp.txt", quiet = TRUE)
+baixar_com_tentativas("https://rest.kegg.jp/list/pathway/hsa", "paths_tmp.txt")
 paths_raw <- readLines("paths_tmp.txt")
 paths_df <- do.call(rbind, strsplit(paths_raw, "\t"))
 paths_df <- data.frame(PATH = sub("path:hsa", "", paths_df[,1]), Name = paths_df[,2])
@@ -19,7 +32,7 @@ cat("Total de vias humanas (hsa) no KEGG agora:", nrow(paths_df), "\n")
 write.csv(paths_df, "KEGG_pathway_names_LIVE.csv", row.names = FALSE)
 
 cat("Baixando mapeamento gene -> via (pode demorar alguns minutos, arquivo grande)...\n")
-download.file("https://rest.kegg.jp/link/pathway/hsa", "links_tmp.txt", quiet = TRUE)
+baixar_com_tentativas("https://rest.kegg.jp/link/pathway/hsa", "links_tmp.txt")
 links_raw <- readLines("links_tmp.txt")
 links_df <- do.call(rbind, strsplit(links_raw, "\t"))
 links_df <- data.frame(
