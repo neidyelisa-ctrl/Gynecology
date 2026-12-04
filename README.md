@@ -1284,3 +1284,40 @@ POP, mesma direção dos genes DOWN do SUI usados no ORA): **28 de 28 (100%) na 
 nenhuma via discordante, o mais limpo de todos os cruzamentos já feitos no projeto (a
 comparação anterior, GSEA-vs-GSEA com o KEGG antigo, tinha 96%, 1 via discordante). Inclui a
 via TGF-beta (04350, ES=-0,373) e todas as outras 27 vias. `results/Vias_compartilhadas_28_direcao_KEGGLIVE373.csv`.
+
+### Verificação independente com `fgsea` (pacote real do Bioconductor)
+
+A usuária pediu uma verificação independente do GSEA usado até aqui, que era **código meu,
+escrito do zero** (permutação de rótulo de amostra, estatística própria) — não um "pipeline
+oficial que já consulta o KEGG ao vivo" nem usava `romer` (nenhum dos dois é algo que
+aconteceu nesta sessão; esclarecido diretamente com a usuária antes de prosseguir). Pedido
+específico: usar GSEA preranked de verdade. Testei o acesso à internet deste ambiente de novo
+e, desta vez, **CRAN e Bioconductor estavam acessíveis** (diferente do KEGG/NCBI, que
+continuam bloqueados) — consegui instalar o **`fgsea`** (Korotkevich et al. 2021, o pacote
+padrão/peer-reviewed mais usado pra GSEA preranked) direto do Bioconductor.
+
+- `R/analysis_fgsea_preranked_POP_verificacao.R` — roda `fgsea()` no MESMO ranking do POP
+  (estatística de Wald do DESeq2, 18 amostras tissue-matched) e nas MESMAS 373 vias KEGG
+  (arquivo ao vivo da usuária), e compara direto com o resultado do meu código caseiro.
+- **Concordância entre os dois métodos**: **323 de 323 vias testadas com o MESMO sinal de ES**
+  (100%) nos dois métodos, e **correlação de Spearman 0,979** entre os NES — ou seja, meu
+  código caseiro e o `fgsea` real concordam quase perfeitamente. `fgsea`: 167/323 significativas
+  a FDR<0,25 (vs. 162 no caseiro), 106/323 a FDR<0,05 (vs. 149 no caseiro — o `fgsea` é mais
+  conservador no limiar mais estrito, esperado já que usa um método de permutação mais
+  rigoroso/multinível).
+- **Conferindo as 28 vias compartilhadas com o `fgsea`**: todas as 28 continuam com **ES
+  negativo** (100% mesma direção, confirmado pelo método padrão) — mas, usando o `padj` do
+  próprio `fgsea` em vez do caseiro: **26 de 28 continuam significativas a FDR<0,25** (só
+  05218 Melanoma e 04064 NF-kappa B caem fora), e **21 de 28 a FDR<0,05** (mais 6 saem:
+  04917, 05223, 04061, 05221, 04380, além das 2 já citadas). **A via TGF-beta (04350)
+  continua fortemente significativa no `fgsea`** (padj=6,0×10⁻⁵) — o achado central do
+  projeto sobrevive à verificação com o método padrão, com folga.
+- **Conclusão honesta**: o `fgsea` confirma o padrão geral e a direção do meu código caseiro
+  quase perfeitamente, mas é mais conservador no limiar mais estrito — um subconjunto menor
+  (21, não 28) das vias compartilhadas se mantém significativo a FDR<0,05 pelo método
+  verificado. Isso não muda a conclusão central (TGF-beta + adesão/ECM/Wnt convergindo entre
+  POP e SUI), só refina quantas vias "secundárias" (cânceres genéricos, infecções) se sustentam
+  sob um teste mais rigoroso.
+- `results/fgsea_POP_GSE208261_18samples_KEGGLIVE373.csv` (resultado completo do fgsea),
+  `results/Comparacao_fgsea_vs_caseiro_POP.csv` (comparação lado a lado),
+  `results/Vias_compartilhadas_28_fgsea_verificacao.csv` (as 28 vias, conferidas no fgsea).
