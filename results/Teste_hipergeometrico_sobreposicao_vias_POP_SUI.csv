@@ -1,0 +1,3 @@
+"comparacao","N_populacao","vias_sig_POP","vias_sig_SUI","sobreposicao","pvalue_hipergeometrico"
+"POP_GSEA_FDR025_x_SUI_ORA_FDR005",227,95,1,0,1
+"POP_GSEA_FDR005_x_SUI_ORA_FDR005",227,84,1,0,1

@@ -1150,3 +1150,57 @@ mesma fonte de vias, para os dois lados usarem exatamente o mesmo universo de vi
   `results/GSEA_POP_GSE208261_18samples_tissuematched_KEGG.csv`,
   `results/GSEA_SUI_43032_2020_144_usermapping_KEGG.csv`,
   `results/GSEA_shared_KEGG_POP18samples_vs_SUI_usermapping.csv` — todos os resultados.
+
+## Pipeline completo pedido pela usuária: DEG(POP) + ORA(SUI) + GSEA(POP) + teste hipergeométrico na sobreposição de vias
+
+Pedido detalhado, passo a passo, da usuária (reenviou a tabela do Wei et al. 2020 — mesmo
+arquivo já usado antes como "43032_2020_144", confirmado **idêntico byte a byte** — e o mesmo
+`GSE208261_raw_counts.tsv`, também idêntico ao já salvo):
+
+- `R/analysis_POP_DEG_ORA_GSEA_overlap_hipergeometrico.R` — script único, com todos os 6 passos.
+- **Passo 1 — DEGs de POP** (18 amostras parede vaginal anterior, 12 POP + 6 Controle): filtro
+  de baixa contagem `rowSums(contagens) >= 10` (interpretação do pedido "contagens >= 10" —
+  convenção padrão do vignette do DESeq2 quando não se especifica quantas amostras; diferente
+  do filtro mais conservador usado antes nesta sessão, "≥10 em pelo menos metade das
+  amostras" — se a usuária quis dizer outra coisa, avisar). 37.854 de 39.376 genes retidos.
+  **ZERO DEGs com padj<0,05** (|log2FC|>1) — aplicado o fallback pedido: **989 DEGs com
+  p-valor BRUTO (não ajustado) <0,05** (|log2FC|>1).
+  - **Ressalva importante**: com 37.854 genes testados a p<0,05 sem correção, esperam-se
+    ~1.893 "positivos" só por acaso (5% de 37.854), mesmo que não houvesse nenhum DEG real — os
+    989 observados (com o filtro adicional de |log2FC|>1) estão abaixo dessa expectativa de
+    puro acaso, o que é tranquilizador (sugere que o filtro de fold-change já corta boa parte
+    do ruído), mas o uso de p-valor bruto, sem ajuste, significa que uma fração desconhecida
+    desses 989 é falso-positivo — resultado para usar com cautela, não como lista definitiva de
+    DEGs confirmados.
+- **Passo 2 — Genes de SUI (Wei 2020)**: reaproveitada a lista já deduplicada por EntrezID
+  (6.115 genes: 3.989 up, 2.126 down) — mesmo arquivo de antes, sem reprocessar.
+- **Passo 3 — ORA (hipergeométrico) nas vias de SUI**: universo = genes com ≥1 anotação KEGG no
+  arquivo da própria usuária (5.868 genes — não há background completo do array de Wei 2020
+  disponível, mesma limitação já registrada antes). **Só 1 de 226 vias testadas significativa a
+  FDR<0,05: Ribossomo (03010)**.
+  - **Por que só 1**: 1.888 dos 5.868 genes do universo (32%) já são "hits" (estão na lista de
+    SUI) — uma fração enorme. ORA perde poder quando a fração de hits é tão grande, porque quase
+    todas as vias já têm uma taxa basal alta de genes-hit só por esse motivo, dificultando achar
+    enriquecimento ACIMA dessa taxa já alta. Isso não é um bug, é uma limitação conhecida do
+    método ORA quando a lista de genes de entrada é muito grande em relação ao universo.
+- **Passo 4 — GSEA real de POP (18 amostras)**: 95 de 215 vias significativas a FDR<0,25; 84 a
+  FDR<0,05.
+- **Passo 5 — Sobreposição**: **ZERO vias em comum** entre a única via significativa do SUI
+  (Ribossomo, 03010) e as 95 (FDR<0,25) ou 84 (FDR<0,05) vias significativas do POP — conferido
+  diretamente: 03010 É testada no GSEA do POP, mas não é significativa lá (p.adjust=0,54).
+- **Passo 6 — Teste hipergeométrico na sobreposição de vias**: com sobreposição observada = 0,
+  o teste dá **p-valor = 1** nos dois casos (POP FDR<0,25 e POP FDR<0,05) — não há evidência de
+  sobreposição acima do esperado por acaso, porque não há sobreposição nenhuma para testar.
+- **Conclusão honesta**: com esta combinação específica de métodos (ORA no SUI, não GSEA) e
+  deste universo, **não há convergência de vias entre POP e SUI** — resultado bem diferente do
+  obtido antes (27 e depois 23 vias compartilhadas, ~96% concordantes) quando o SUI também foi
+  testado por GSEA preranked em vez de ORA. Isso não contradiz os achados anteriores — são
+  perguntas estatísticas diferentes (ORA testa só os genes "hit" binários; GSEA usa o ranking
+  completo, com muito mais poder quando a lista de entrada já é grande) — mas é importante
+  registrar que a escolha do método (ORA vs. GSEA) para o lado do SUI muda o resultado desta
+  comparação especificamente, e deixar claro qual delas aparece na tese.
+- `results/POP_GSE208261_18samples_rowSums10_DESeq2_completo.csv`,
+  `results/POP_GSE208261_18samples_rowSums10_DEG_sig.csv`,
+  `results/ORA_SUI_Wei2020_KEGG.csv`,
+  `results/GSEA_POP_GSE208261_18samples_rowSums10_KEGG.csv`,
+  `results/Teste_hipergeometrico_sobreposicao_vias_POP_SUI.csv` — todos os resultados.
