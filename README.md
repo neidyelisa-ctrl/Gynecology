@@ -1321,3 +1321,48 @@ padrão/peer-reviewed mais usado pra GSEA preranked) direto do Bioconductor.
 - `results/fgsea_POP_GSE208261_18samples_KEGGLIVE373.csv` (resultado completo do fgsea),
   `results/Comparacao_fgsea_vs_caseiro_POP.csv` (comparação lado a lado),
   `results/Vias_compartilhadas_28_fgsea_verificacao.csv` (as 28 vias, conferidas no fgsea).
+
+## POP_D (6) vs Controle_Y (6): DEGs + GSEA(fgsea) x SUI ORA + interseção de genes (Jaccard/hipergeométrico)
+
+Pedido específico da usuária: usar só as 6 amostras POP_D + 6 Controle_Y (cruzando os
+sufixos, não o mesmo tecido par-a-par como nas análises anteriores), achar DEGs, GSEA
+preranked (fgsea) nessas 6+6, ORA de SUI (Wei 2020), sobreposição de vias com percentagem de
+concordância, e **interseção de genes** (não só de vias) entre os DEGs de POP e os genes de
+SUI, com índice de Jaccard e teste hipergeométrico.
+
+- `R/analysis_POP_D_vs_Control_Y_completo.R` — script completo.
+- **DEGs** (filtro rowSums≥10, log2FC>1 E p-bruto<0,05 E FDR<0,05 — nota: FDR<0,05 já implica
+  p-bruto<0,05 matematicamente, a condição extra é redundante mas aplicada como pedido): **217
+  DEGs** (54 up em POP_D, 163 down).
+- **GSEA (fgsea)**: 323 vias testadas, 227 significativas a FDR<0,25, 198 a FDR<0,05.
+- **SUI (Wei 2020) ORA**: reaproveitado sem recalcular (16 vias UP, 43 vias DOWN, já
+  documentado antes).
+- **Vias compartilhadas**:
+  - POP x SUI-UP: **5 vias** (Fosforilação oxidativa, biossíntese de GPI-âncora, Ribossomo,
+    infecção por E. coli patogênica, cardiomiopatia diabética) — **concordância de direção:
+    0 de 5 (0%)** — todas as 5 vão para BAIXO no POP_D mas estão enriquecidas nos genes que
+    sobem no SUI — direção oposta em todas.
+  - POP x SUI-DOWN: **30 vias** — **concordância de direção: 30 de 30 (100%)** — inclui de novo
+    **TGF-beta (04350)**, via Wnt (04310), junção aderente (04520), NF-kappa B (04064),
+    diferenciação de osteoclastos (04380), entre outras já recorrentes no projeto.
+  - **Concordância combinada (UP+DOWN): 30 de 35 vias compartilhadas no total = 85,7%** — a
+    discordância vem inteiramente do lado UP (pequeno, 5 vias); o lado DOWN é unânime.
+- **Interseção de GENES** (não vias) entre os 217 DEGs de POP e os 6.115 genes de SUI: **43
+  genes em comum** (27 up, 16 down — ver `results/Genes_compartilhados_POP_D_Y_vs_SUI.csv` com
+  símbolos: inclui COL17A1, CDH1, FGFR3, LAMA3, CAMSAP3, entre outros).
+  - **Índice de Jaccard**: 43 / (217+6115-43) = **0,0068** (baixo, esperado dado o tamanho muito
+    diferente das duas listas).
+  - **Teste hipergeométrico**: universo = 37.617 genes testados no POP; esperado por acaso =
+    35,06 genes; observado = 43; **p=0,0869 — NÃO significativo** (FDR/alpha 0,05).
+- **Conclusão honesta, consistente com o padrão já visto no projeto inteiro**: a convergência a
+  nível de **GENE individual continua fraca** (43 genes, sobreposição não significativa,
+  p=0,087) — mas a convergência a nível de **VIA continua forte e direcional** (30/30 = 100% no
+  lado down, incluindo TGF-beta de novo). Isso reforça o padrão já documentado repetidamente
+  neste README: o sinal real entre POP e SUI aparece em vias/processos biológicos
+  convergentes, não em genes individuais idênticos.
+- `results/POP_D_vs_Control_Y_DESeq2_completo.csv`, `results/POP_D_vs_Control_Y_DEG_sig.csv`,
+  `results/GSEA_fgsea_POP_D_vs_Control_Y_KEGGLIVE373.csv`,
+  `results/Vias_compartilhadas_POP_D_Y_vs_SUI_UP.csv`,
+  `results/Vias_compartilhadas_POP_D_Y_vs_SUI_DOWN.csv`,
+  `results/Genes_compartilhados_POP_D_Y_vs_SUI.csv`,
+  `results/Resumo_interseccao_genes_POP_D_Y_vs_SUI.csv`.
