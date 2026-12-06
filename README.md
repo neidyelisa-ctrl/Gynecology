@@ -1366,3 +1366,50 @@ SUI, com índice de Jaccard e teste hipergeométrico.
   `results/Vias_compartilhadas_POP_D_Y_vs_SUI_DOWN.csv`,
   `results/Genes_compartilhados_POP_D_Y_vs_SUI.csv`,
   `results/Resumo_interseccao_genes_POP_D_Y_vs_SUI.csv`.
+
+## POP_Y (6) vs Controle_Y (6) — mesmo tecido dos dois lados — ACHADO IMPORTANTE: o sinal de TGF-beta/ECM não se sustenta aqui
+
+Pedido da usuária: repetir a mesma pipeline (DEG → GSEA preranked (fgsea) → sobreposição com
+SUI → significância), agora usando **POP_Y (6) vs Controle_Y (6)** — a comparação mais limpa
+possível, já que os dois lados têm o MESMO rótulo de tecido nos metadados (parede vaginal
+anterior), ao contrário de POP_D vs Controle_Y (tecidos possivelmente diferentes) ou dos
+modelos agrupados usados até agora.
+
+- `R/analysis_POP_Y_vs_Control_Y_completo.R` — mesmo método/filtros já estabelecidos.
+- **DEGs**: **3.322 DEGs** (949 up, 2.373 down) — muito mais que os 217 de POP_D vs Controle_Y,
+  provavelmente porque é uma comparação de tecido mais homogênea (menos ruído de confundimento).
+- **GSEA (fgsea)**: 325 vias testadas, 231 significativas a FDR<0,25, 170 a FDR<0,05.
+- **Sobreposição com SUI**:
+  - POP x SUI-UP: **8 vias, 100% concordantes** — Ribossomo, Fosforilação oxidativa,
+    biossíntese de N-glicano/GPI-âncora, infecção por E. coli, cardiomiopatia diabética — todas
+    SOBEM tanto no POP_Y quanto no SUI.
+  - POP x SUI-DOWN: **17 vias, 0% concordantes** — essas 17 (bloco de câncer/imunidade/infecção:
+    ErbB, resistência a EGFR-TKI, proteólise por ubiquitina, senescência celular, vários
+    "cânceres" do KEGG) têm ES **POSITIVO** no POP_Y (sobem), não negativo como seria esperado
+    pra bater com o lado DOWN do SUI — direção oposta em todas as 17.
+  - **Nenhum dos 4 testes hipergeométricos de sobreposição de vias é significativo** (p entre
+    0,66 e 0,9997) — sem evidência formal de sobreposição além do acaso nesta comparação
+    específica.
+- **O que aconteceu com TGF-beta/Wnt/adesão** (a via mais forte do projeto até agora)?
+  Conferido diretamente no resultado do fgsea: **TGF-beta (04350) ainda tem ES negativo aqui**
+  (mesma direção de sempre), só que **não chega a ser significativo** (padj=0,45, bem acima de
+  0,25) — mesmo padrão pra Wnt (04310, padj=0,49) e junção aderente (04520, padj=0,53).
+  **ECM-receptor interaction (04512) continua significativo e na mesma direção** (padj=0,022).
+  Ou seja: **a direção biológica não se inverteu** para essas vias específicas — elas só
+  perderam poder estatístico com a amostra menor e mais homogênea (6 vs 6, sem os 6 POP_D que
+  entravam nas análises anteriores).
+- **Conclusão honesta, e importante para a tese**: o achado forte de TGF-beta/ECM que apareceu
+  repetidamente neste README (GSE53868, GSE208261 pooled, POP_D vs Controle_Y) dependia, pelo
+  menos em parte, de incluir as amostras POP_D — cuja identidade real de tecido é incerta (ver
+  correção anterior sobre o erro de rótulo D/Y). Na comparação mais estritamente controlada por
+  tecido (só POP_Y, n=6 por grupo), o sinal da via TGF-beta/ECM continua na mesma direção mas
+  cai abaixo do limiar de significância, enquanto um conjunto DIFERENTE de vias (metabolismo/
+  ribossomo, concordante; um bloco de câncer/imunidade, discordante) emerge em seu lugar — e
+  nenhuma sobreposição é estatisticamente significativa aqui. Isso não invalida os achados
+  anteriores, mas é uma ressalva real de robustez que deveria ser discutida na tese: o achado
+  central do projeto é mais forte quando POP_D está incluído, e mais fraco (embora na mesma
+  direção) quando restrito só a POP_Y.
+- `results/POP_Y_vs_Control_Y_fullDEseq2_completo.csv`, `results/POP_Y_vs_Control_Y_DEG_sig_v2.csv`,
+  `results/GSEA_fgsea_POP_Y_vs_Control_Y_KEGGLIVE373.csv`,
+  `results/Vias_compartilhadas_POP_Y_Y_vs_SUI_UP.csv`, `results/Vias_compartilhadas_POP_Y_Y_vs_SUI_DOWN.csv`,
+  `results/Teste_hipergeometrico_vias_POP_Y_Y_vs_SUI.csv`.
