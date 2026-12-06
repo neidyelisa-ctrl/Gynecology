@@ -1413,3 +1413,23 @@ modelos agrupados usados até agora.
   `results/GSEA_fgsea_POP_Y_vs_Control_Y_KEGGLIVE373.csv`,
   `results/Vias_compartilhadas_POP_Y_Y_vs_SUI_UP.csv`, `results/Vias_compartilhadas_POP_Y_Y_vs_SUI_DOWN.csv`,
   `results/Teste_hipergeometrico_vias_POP_Y_Y_vs_SUI.csv`.
+
+### Follow-up: SUI up+down combinado (sem considerar direção) x POP_Y — mesma conclusão
+
+A usuária perguntou o que acontece juntando up+down do SUI de novo (sem separar por direção),
+agora com o POP_Y vs Controle_Y e o KEGG atualizado. `R/analysis_SUI_combinado_vs_POP_Y.R`.
+
+- **ORA combinado** (2.790 de 9.498 no universo, 29,4% de fração hit — bem menor que a fração
+  de 32% do universo antigo, então o poder aqui é melhor): **33 vias significativas a
+  FDR<0,05**, incluindo **TGF-beta (04350, p.adjust=0,0089)**.
+- **Sobreposição com POP_Y**: **15 vias compartilhadas**, mas **nenhum dos dois testes
+  hipergeométricos é significativo** (p=0,987 contra POP FDR<0,25; p=0,582 contra POP
+  FDR<0,05) — mesma conclusão de antes (sem direção separada).
+- **TGF-beta não aparece entre as 15 compartilhadas** — está significativo só do lado do SUI,
+  não do lado do POP_Y (onde já vimos que fica em padj=0,45, abaixo do limiar). As 15
+  compartilhadas são todas do mesmo bloco metabolismo/imune/infecção já visto na versão
+  separada por direção (todas com ES positivo no POP_Y).
+- **Conclusão**: juntar up+down não muda a conclusão para esta comparação específica (POP_Y) —
+  a sobreposição continua não-significativa, e a reconfirmação de robustez do achado de
+  TGF-beta/ECM continua dependendo de incluir POP_D.
+- `results/ORA_SUI_Wei2020_COMBINADO_KEGGLIVE373.csv`.
