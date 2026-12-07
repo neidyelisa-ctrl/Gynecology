@@ -1493,3 +1493,25 @@ usava), deixando isso explícito aqui para não presumir silenciosamente. POP a 
   `results/Vias_compartilhadas_POP_D_Y_minSize10max500_vs_SUI_DOWN.csv`,
   `results/Vias_compartilhadas_POP_D_Y_minSize10max500_vs_SUI_UP.csv`,
   `results/Resumo_minSize10_maxSize500_POP_D_vs_SUI.csv`.
+
+### Mesma convenção (minSize=10, maxSize=500) aplicada a POP_Y vs Controle_Y
+
+`R/analysis_POP_Y_vs_Control_Y_minSize10_maxSize500.R` — mesmo script, trocando só a amostra
+de entrada.
+
+- **354 vias testadas, 262 significativas a FDR<0,25** (vs 325/231 com minSize=5/maxSize=200).
+- **SUI-UP: 14 vias compartilhadas, 100% concordantes** (Ribossomo, Fosforilação oxidativa,
+  biossíntese de N-glicano/GPI, Parkinson, Alzheimer, ELA — bloco de metabolismo/
+  neurodegeneração) — **p=0,110** (não significativo, mas mais perto que antes, 8 vias/p=0,899
+  com a janela estreita).
+- **SUI-DOWN: 22 vias compartilhadas, só 4,5% concordantes** (1 de 22 — quase todas na direção
+  oposta: Adesão focal é a única concordante; o resto é o mesmo bloco câncer/imune discordante
+  já visto antes) — **p=0,99947** (claramente não significativo).
+- **Confirma o padrão já documentado**: mesmo com a janela de via maior (10-500), o POP_Y
+  isolado continua mostrando um eixo DIFERENTE do POP_D — aqui é metabolismo/ribossomo que
+  converge com o SUI (lado up), não ECM/TGF-beta (que domina quando POP_D está incluído). A
+  robustez do achado central do projeto continua dependendo de incluir as amostras POP_D.
+- `results/GSEA_fgsea_POP_Y_vs_Control_Y_minSize10_maxSize500.csv`,
+  `results/Vias_compartilhadas_POP_Y_Y_minSize10max500_vs_SUI_UP.csv`,
+  `results/Vias_compartilhadas_POP_Y_Y_minSize10max500_vs_SUI_DOWN.csv`,
+  `results/Resumo_minSize10_maxSize500_POP_Y_vs_SUI.csv`.
