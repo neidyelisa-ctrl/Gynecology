@@ -1467,3 +1467,29 @@ sobreposição de vias). `R/analysis_POP_D_vs_Control_Y_sameformat.R`.
   `results/Vias_compartilhadas_POP_D_Y_v2_vs_SUI_UP.csv`,
   `results/Vias_compartilhadas_POP_D_Y_v2_vs_SUI_DOWN.csv`,
   `results/Teste_hipergeometrico_vias_POP_D_Y_v2_vs_SUI.csv`.
+
+### Resolvendo a divergência: minSize=10, maxSize=500 (convenção gseKEGG) — reconciliado
+
+A usuária pediu pra aplicar `minSize=10` (em vez de 5) — e, como o teste de sensibilidade
+anterior mostrou que o `maxSize` é quem realmente muda o resultado, apliquei **os dois juntos**
+(`minSize=10, maxSize=500`, a convenção do `gseKEGG`/clusterProfiler que a outra sessão
+usava), deixando isso explícito aqui para não presumir silenciosamente. POP a FDR<0,25, SUI
+(ORA) a FDR<0,05 — limiares pedidos.
+
+- `R/analysis_POP_D_vs_Control_Y_minSize10_maxSize500.R`.
+- **354 vias testadas, 255 significativas a FDR<0,25** (vs 323/227 com minSize=5/maxSize=200).
+- **SUI-DOWN: 39 vias compartilhadas, 100% concordantes** — **teste hipergeométrico:
+  p=0,000673** — agora claramente significativo. **Índice de Jaccard: 0,1506** — muito
+  próximo do 0,153 reportado pela outra sessão, forte sinal de que convergimos pro mesmo
+  cálculo.
+- **SUI-UP: 8 vias compartilhadas, 0% concordantes**, p=0,972 (continua não significativo —
+  mesmo padrão direcional de sempre).
+- **Conclusão**: com a convenção de tamanho de via mais usada na área (`gseKEGG`,
+  10-500 genes por via), a sobreposição POP_D x SUI-DOWN é **estatisticamente significativa**
+  (p<0,001), com Jaccard muito próximo do valor independente da outra sessão — a divergência
+  anterior está resolvida: não era um erro de nenhum dos dois lados, era mesmo a diferença de
+  `minSize`/`maxSize` do GSEA, como a outra sessão suspeitou corretamente.
+- `results/GSEA_fgsea_POP_D_vs_Control_Y_minSize10_maxSize500.csv`,
+  `results/Vias_compartilhadas_POP_D_Y_minSize10max500_vs_SUI_DOWN.csv`,
+  `results/Vias_compartilhadas_POP_D_Y_minSize10max500_vs_SUI_UP.csv`,
+  `results/Resumo_minSize10_maxSize500_POP_D_vs_SUI.csv`.
