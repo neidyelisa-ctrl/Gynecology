@@ -1433,3 +1433,37 @@ agora com o POP_Y vs Controle_Y e o KEGG atualizado. `R/analysis_SUI_combinado_v
   a sobreposição continua não-significativa, e a reconfirmação de robustez do achado de
   TGF-beta/ECM continua dependendo de incluir POP_D.
 - `results/ORA_SUI_Wei2020_COMBINADO_KEGGLIVE373.csv`.
+
+### POP_D (6) vs Controle_Y (6) refeito no MESMO formato do POP_Y — reprodutibilidade + significância formal da sobreposição
+
+A usuária pediu pra refazer POP_D vs Controle_Y com exatamente o mesmo script/formato usado
+para POP_Y vs Controle_Y (mesmos filtros, fgsea, bateria de 4 testes hipergeométricos de
+sobreposição de vias). `R/analysis_POP_D_vs_Control_Y_sameformat.R`.
+
+- **Reprodutibilidade confirmada**: os números batem exatamente com a análise original de
+  POP_D vs Controle_Y (217 DEGs, 54 up/163 down; 30/30=100% concordância no lado down, 0/5 no
+  lado up, 85,7% combinado) — mesmo resultado, calculado de novo do zero.
+- **Novidade real desta repetição — significância formal da sobreposição de vias (não
+  calculada na primeira vez)**:
+  - POP(FDR<0,25) x SUI-UP: p=0,997 (não sig.)
+  - POP(FDR<0,25) x SUI-DOWN: **p=0,155** (não sig., mas bem mais perto do que no POP_Y)
+  - POP(FDR<0,05) x SUI-UP: p=0,981 (não sig.)
+  - POP(FDR<0,05) x SUI-DOWN: **p=0,074** (marginal — mais perto de significativo, mas ainda
+    acima de 0,05)
+  - **ORA combinado (up+down) x POP_D**: 19 vias compartilhadas (FDR POP<0,25, p=0,732) / 18
+    vias (FDR POP<0,05, p=0,511) — **TGF-beta (04350) está entre as compartilhadas aqui**
+    (ES=-0,329, mesma direção), diferente do POP_Y onde nem aparecia na lista compartilhada.
+- **Conclusão honesta e importante**: mesmo no POP_D (onde a concordância de direção é
+  visualmente impecável, 100% no lado down), **o teste hipergeométrico formal de sobreposição
+  de vias não cruza o limiar convencional de significância (0,05) com só 6 vs 6 amostras** —
+  fica só marginal (melhor caso p=0,074). A significância forte vista antes (p=0,0004-0,002)
+  veio dos modelos com mais amostras agrupadas (18 ou 24 no total), que têm mais poder
+  estatístico. Isso não enfraquece o padrão direcional (que é real e consistente em todas as
+  versões), mas mostra que a CONFIANÇA ESTATÍSTICA formal da sobreposição de vias, nos
+  subconjuntos pequenos de 6 vs 6, ainda não é definitiva — vale deixar essa nuance clara na
+  tese em vez de citar só os p-valores mais fortes dos modelos maiores.
+- `results/POP_D_vs_Control_Y_v2_fullDEseq2_completo.csv`,
+  `results/GSEA_fgsea_POP_D_vs_Control_Y_v2_KEGGLIVE373.csv`,
+  `results/Vias_compartilhadas_POP_D_Y_v2_vs_SUI_UP.csv`,
+  `results/Vias_compartilhadas_POP_D_Y_v2_vs_SUI_DOWN.csv`,
+  `results/Teste_hipergeometrico_vias_POP_D_Y_v2_vs_SUI.csv`.
